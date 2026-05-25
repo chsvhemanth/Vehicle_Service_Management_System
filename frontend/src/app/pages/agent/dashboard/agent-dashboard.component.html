@@ -1,0 +1,53 @@
+<div class="dashboard">
+
+  <div class="page-header">
+    <div>
+      <h1>Welcome back, {{ username }}</h1>
+      <p class="subtitle">Here is your workload at a glance</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card amber">
+      <div class="stat-label">Available Jobs</div>
+      <div class="stat-value">{{ pendingJobs.length }}</div>
+      <div class="stat-hint">Jobs waiting for an agent</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Accepted</div>
+      <div class="stat-value">{{ acceptedCount }}</div>
+      <div class="stat-hint">Accepted, not yet started</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value">{{ completedCount }}</div>
+      <div class="stat-hint">Successfully finished</div>
+    </div>
+  </div>
+
+  <div class="section-title">Quick Actions</div>
+  <div class="actions-grid">
+    <a class="action-card" routerLink="/agent/available">
+      <div class="ac-icon amber">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+      </div>
+      <div class="ac-text">
+        <div class="ac-title">Available Jobs</div>
+        <div class="ac-sub">Browse and accept new service requests</div>
+      </div>
+      <div class="ac-badge amber">{{ pendingJobs.length }}</div>
+    </a>
+
+    <a class="action-card" routerLink="/agent/my-services">
+      <div class="ac-icon indigo">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+      </div>
+      <div class="ac-text">
+        <div class="ac-title">My Jobs</div>
+        <div class="ac-sub">Manage your accepted services</div>
+      </div>
+      <div class="ac-badge indigo">{{ acceptedCount }}</div>
+    </a>
+  </div>
+
+</div>

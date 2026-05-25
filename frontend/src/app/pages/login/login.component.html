@@ -1,0 +1,52 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <div class="logo">🚗</div>
+      <h1>AutoTrack</h1>
+      <p>Vehicle Service Management</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+
+      <div class="alert alert-success" *ngIf="successMsg">✅ {{ successMsg }}</div>
+      <div class="alert alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          [(ngModel)]="form.userName"
+          name="userName"
+          placeholder="Enter your username"
+          autocomplete="username"
+          [disabled]="loading" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          [(ngModel)]="form.password"
+          name="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          [disabled]="loading" />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        <span *ngIf="loading">Signing in...</span>
+        <span *ngIf="!loading">Sign In</span>
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>Don't have an account? <a routerLink="/signup">Sign up</a></p>
+      <p class="note">Admin accounts are pre-configured. Contact your system administrator.</p>
+    </div>
+
+  </div>
+</div>

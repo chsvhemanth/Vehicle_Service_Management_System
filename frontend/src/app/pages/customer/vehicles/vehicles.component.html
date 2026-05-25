@@ -1,0 +1,80 @@
+<div class="vehicles">
+
+  <div class="page-header">
+    <div>
+      <h1>My Vehicles</h1>
+      <p class="subtitle">{{ vehicles.length }} vehicle{{ vehicles.length !== 1 ? 's' : '' }} registered</p>
+    </div>
+    <button class="btn-primary" (click)="openAdd()">+ Register Vehicle</button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading vehicles…</div>
+
+  <ng-container *ngIf="!loading">
+    <div class="empty-state" *ngIf="vehicles.length === 0">
+      <span>🚘</span>
+      <p>No vehicles registered yet. Add your first vehicle to get started.</p>
+      <button class="btn-primary" (click)="openAdd()">Register Your First Vehicle</button>
+    </div>
+
+    <div class="vehicles-grid" *ngIf="vehicles.length > 0">
+      <div class="vehicle-card" *ngFor="let v of vehicles; trackBy: trackByVehicleId">
+        <div class="card-header">
+          <div class="car-icon">🚗</div>
+          <span class="status-badge" [ngClass]="statusClass(v.status)">{{ v.status }}</span>
+        </div>
+        <div class="card-body">
+          <div class="vehicle-model">{{ v.model }}</div>
+          <div class="vehicle-year">{{ v.year }}</div>
+          <div class="vehicle-vin">VIN: <span class="mono">{{ v.vin }}</span></div>
+        </div>
+        <div class="card-footer">
+          <button class="btn edit" (click)="openEdit(v)">✏️ Edit</button>
+          <button class="btn delete" (click)="delete(v)">🗑️ Remove</button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingVehicle ? 'Edit Vehicle' : 'Register Vehicle' }}</h2>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>VIN *</label>
+        <input type="text" [(ngModel)]="form.vin" placeholder="e.g. 1HGCM82633A123456" maxlength="17" />
+        <span class="hint">Vehicle Identification Number (up to 17 characters)</span>
+      </div>
+      <div class="form-group">
+        <label>Model *</label>
+        <input type="text" [(ngModel)]="form.model" placeholder="e.g. Honda City 2022" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Year</label>
+          <input type="number" [(ngModel)]="form.year" [min]="1990" [max]="currentYear + 1" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="form.status">
+            <option *ngFor="let s of vehicleStatuses; trackBy: trackByStatus" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn cancel" (click)="closeModal()">Cancel</button>
+      <button class="btn-primary" [disabled]="saving || !form.vin.trim() || !form.model.trim()" (click)="save()">
+        <span *ngIf="saving">Saving…</span>
+        <span *ngIf="!saving">{{ editingVehicle ? 'Update' : 'Register' }}</span>
+      </button>
+    </div>
+  </div>
+</div>

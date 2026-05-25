@@ -1,0 +1,103 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <!-- SERVICE AGENT PENDING SCREEN -->
+    <div class="pending-screen" *ngIf="agentRegistered">
+      <div class="pending-icon">⏳</div>
+      <h2>Registration Submitted!</h2>
+      <p class="pending-name">Hi <strong>{{ registeredName }}</strong>,</p>
+      <p class="pending-msg">
+        Your Service Agent account has been created and is currently
+        <strong>pending admin approval</strong>.
+      </p>
+      <p class="pending-sub">
+        You will be able to log in once an admin reviews and approves your account.
+        Please check back later.
+      </p>
+      <a routerLink="/login" class="btn-primary">Back to Login</a>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <ng-container *ngIf="!agentRegistered">
+
+      <div class="auth-header">
+        <div class="logo">🚗</div>
+        <h1>Create Account</h1>
+        <p>Join AutoTrack today</p>
+      </div>
+
+      <!-- Role Toggle -->
+      <div class="role-toggle">
+        <button
+          type="button"
+          [class.active]="selectedRole === 'CUSTOMER'"
+          (click)="selectRole('CUSTOMER')">
+          👤 Customer
+        </button>
+        <button
+          type="button"
+          [class.active]="selectedRole === 'SERVICE_AGENT'"
+          (click)="selectRole('SERVICE_AGENT')">
+          🔧 Service Agent
+        </button>
+      </div>
+
+      <div class="role-note" *ngIf="selectedRole === 'SERVICE_AGENT'">
+        ⚠️ Service Agent accounts require admin approval before you can log in.
+      </div>
+
+      <form (ngSubmit)="onSubmit()" #signupForm="ngForm">
+
+        <div class="alert alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" [(ngModel)]="form.name" name="name"
+            placeholder="Enter your full name" [disabled]="loading" />
+        </div>
+
+        <div class="form-group">
+          <label>Username *</label>
+          <input type="text" [(ngModel)]="form.userName" name="userName"
+            placeholder="Choose a username" [disabled]="loading" />
+        </div>
+
+        <div class="form-group">
+          <label>Password *</label>
+          <input type="password" [(ngModel)]="form.password" name="password"
+            placeholder="At least 6 characters" [disabled]="loading" />
+        </div>
+
+        <div class="form-group">
+          <label>Contact Number *</label>
+          <input type="number" [(ngModel)]="form.contactInfo" name="contactInfo"
+            placeholder="10-digit mobile number" [disabled]="loading" />
+        </div>
+
+        <div class="form-group" *ngIf="selectedRole === 'CUSTOMER'">
+          <label>Email *</label>
+          <input type="email" [(ngModel)]="form.email" name="email"
+            placeholder="Enter your email" [disabled]="loading" />
+        </div>
+
+        <div class="form-group" *ngIf="selectedRole === 'SERVICE_AGENT'">
+          <label>Specialization *</label>
+          <input type="text" [(ngModel)]="form.specialization" name="specialization"
+            placeholder="e.g. Engine Repair, Brake Systems" [disabled]="loading" />
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          <span *ngIf="loading">Creating account...</span>
+          <span *ngIf="!loading">Create Account</span>
+        </button>
+
+      </form>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+      </div>
+
+    </ng-container>
+
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<div class="toast-container">
+  <div
+    *ngFor="let toast of toasts; trackBy: trackById"
+    class="toast"
+    [ngClass]="toast.type"
+    (click)="dismiss(toast.id)">
+    <span class="toast-icon">
+      <ng-container *ngIf="toast.type === 'success'">✅</ng-container>
+      <ng-container *ngIf="toast.type === 'error'">❌</ng-container>
+      <ng-container *ngIf="toast.type === 'warning'">⚠️</ng-container>
+      <ng-container *ngIf="toast.type === 'info'">ℹ️</ng-container>
+    </span>
+    <span class="toast-text">{{ toast.text }}</span>
+  </div>
+</div>

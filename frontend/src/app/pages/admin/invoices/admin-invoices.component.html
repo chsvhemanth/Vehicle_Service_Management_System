@@ -1,0 +1,132 @@
+<div class="invoices">
+  <div class="page-header">
+    <div>
+      <h1>Invoice Management</h1>
+      <p class="subtitle">View and manage all service invoices · {{ invoices.length }} shown</p>
+    </div>
+    <button class="refresh-btn" (click)="loadInvoices(activeFilter)">↻ Refresh</button>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-bar">
+    <button class="filter-tab"
+      *ngFor="let f of filters; trackBy: trackByFilter"
+      [class.active]="activeFilter === f"
+      (click)="loadInvoices(f)">
+      {{ f }}
+    </button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading invoices…</div>
+
+  <ng-container *ngIf="!loading">
+    <div class="empty-state" *ngIf="invoices.length === 0">
+      <div class="empty-icon-box">—</div>
+      <p class="empty-title">No invoices found</p>
+      <p class="empty-sub">{{ activeFilter !== 'ALL' ? 'No invoices with status ' + activeFilter : 'No invoices in the system yet.' }}</p>
+    </div>
+
+    <div class="invoices-grid" *ngIf="invoices.length > 0">
+      <div class="invoice-card"
+        *ngFor="let inv of invoices; trackBy: trackByInvoiceId"
+        [ngClass]="'ic-' + statusClass(inv.paymentStatus)">
+
+        <div class="ic-header">
+          <div class="ic-header-left">
+            <div class="ic-invoice-num">Invoice #{{ inv.invoiceId }}</div>
+            <div class="ic-service-id">SVC-{{ inv.serviceId }}</div>
+          </div>
+          <span class="status-badge" [ngClass]="statusClass(inv.paymentStatus)">
+            {{ inv.paymentStatus || '—' }}
+          </span>
+        </div>
+
+        <div class="ic-body">
+          <div class="ic-row"><span class="ic-key">Vehicle</span><span class="ic-val">{{ inv.vehicleModel || '—' }}</span></div>
+          <div class="ic-row"><span class="ic-key">Agent</span><span class="ic-val">{{ inv.agentName || '—' }}</span></div>
+          <div class="ic-amount-row">
+            <span class="ic-key">Total Amount</span>
+            <span class="ic-amount">₹{{ inv.totalAmount | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <div class="ic-footer">
+          <button class="ic-btn view" (click)="viewDetails(inv)">View Details</button>
+          <button class="ic-btn mark-paid" *ngIf="inv.paymentStatus?.toUpperCase() !== 'PAID'" (click)="openAndMarkPaid(inv)">Mark as Paid</button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<!-- Invoice Detail Modal -->
+<div class="modal-backdrop" *ngIf="selectedInvoice || detailLoading" (click)="closeDetail()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-loading" *ngIf="detailLoading">Loading invoice details…</div>
+
+    <ng-container *ngIf="!detailLoading && selectedInvoice">
+      <div class="modal-header">
+        <div>
+          <h2>Invoice #{{ selectedInvoice.invoiceId }}</h2>
+          <span class="status-badge" [ngClass]="statusClass(selectedInvoice.paymentStatus)">
+            {{ selectedInvoice.paymentStatus }}
+          </span>
+        </div>
+        <button class="close-btn" (click)="closeDetail()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-section">
+          <h3>Service Details</h3>
+          <div class="detail-grid">
+            <div class="detail-item"><span class="label">Service ID</span><span>SVC-{{ selectedInvoice.serviceId }}</span></div>
+            <div class="detail-item"><span class="label">Service Type</span><span>{{ selectedInvoice.serviceType || '—' }}</span></div>
+            <div class="detail-item"><span class="label">Vehicle</span><span>{{ selectedInvoice.vehicleModel || '—' }}</span></div>
+            <div class="detail-item"><span class="label">VIN</span><span class="mono">{{ selectedInvoice.vehicleVin || '—' }}</span></div>
+            <div class="detail-item"><span class="label">Agent</span><span>{{ selectedInvoice.agentName || '—' }}</span></div>
+            <div class="detail-item"><span class="label">Scheduled</span><span>{{ selectedInvoice.scheduledDate | date:'mediumDate' }}</span></div>
+            <div class="detail-item"><span class="label">Completed</span><span>{{ selectedInvoice.completionDate | date:'mediumDate' }}</span></div>
+          </div>
+        </div>
+
+        <div class="detail-section" *ngIf="selectedInvoice.lineItems?.length">
+          <h3>Parts Used</h3>
+          <table class="line-items-table">
+            <thead><tr><th>Part</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let item of selectedInvoice.lineItems">
+                <td>{{ item.partName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.unitPrice | number:'1.2-2' }}</td>
+                <td>₹{{ item.subtotal | number:'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cost-summary">
+          <div class="cost-row"><span>Labour Fee</span><span>₹{{ selectedInvoice.laborFee | number:'1.2-2' }}</span></div>
+          <div class="cost-row"><span>Parts Cost</span><span>₹{{ selectedInvoice.partsCost | number:'1.2-2' }}</span></div>
+          <div class="cost-row total"><span>Total Amount</span><span>₹{{ selectedInvoice.totalAmount | number:'1.2-2' }}</span></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-status paid" *ngIf="selectedInvoice.paymentStatus?.toUpperCase() !== 'PAID'"
+          [disabled]="updatingStatus"
+          (click)="updateStatus(selectedInvoice.invoiceId, 'PAID')">
+          <span *ngIf="updatingStatus">Updating…</span>
+          <span *ngIf="!updatingStatus">Mark as PAID</span>
+        </button>
+        <button class="btn-status unpaid" *ngIf="selectedInvoice.paymentStatus?.toUpperCase() !== 'UNPAID'"
+          [disabled]="updatingStatus"
+          (click)="updateStatus(selectedInvoice.invoiceId, 'UNPAID')">
+          Mark as UNPAID
+        </button>
+        <button class="btn-ghost" (click)="closeDetail()">Close</button>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

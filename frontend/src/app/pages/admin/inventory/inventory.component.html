@@ -1,0 +1,175 @@
+<div class="inventory">
+
+  <div class="page-header">
+    <div>
+      <h1>Inventory</h1>
+      <p class="subtitle">Manage spare parts · {{ totalElements }} total items</p>
+    </div>
+    <button class="btn-primary" (click)="openAdd()">+ Add Part</button>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-bar">
+    <button class="filter-tab" [class.active]="activeFilter === 'ALL'" (click)="setFilter('ALL')">
+      📦 All Parts
+    </button>
+    <button class="filter-tab low" [class.active]="activeFilter === 'LOW_STOCK'" (click)="setFilter('LOW_STOCK')">
+      ⚠️ Low Stock
+      <span class="count-badge" *ngIf="lowStockCount > 0">{{ lowStockCount }}</span>
+    </button>
+    <button class="filter-tab" [class.active]="activeFilter === 'IN_STOCK'" (click)="setFilter('IN_STOCK')">
+      ✅ In Stock
+    </button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading inventory…</div>
+
+  <ng-container *ngIf="!loading">
+    <div class="empty-state" *ngIf="displayParts.length === 0">
+      <ng-container *ngIf="activeFilter === 'LOW_STOCK'">
+        <span>✅</span>
+        <p>No low stock parts. Everything is well stocked!</p>
+      </ng-container>
+      <ng-container *ngIf="activeFilter !== 'LOW_STOCK'">
+        <span>📦</span>
+        <p>No spare parts found. Add one to get started.</p>
+      </ng-container>
+    </div>
+
+    <ng-container *ngIf="displayParts.length > 0">
+      <div class="table-wrap">
+        <table class="parts-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Part Name</th>
+              <th>Qty Available</th>
+              <th>Reorder Level</th>
+              <th>Cost (₹)</th>
+              <th>Stock Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let part of displayParts; trackBy: trackByPartId"
+              [class.low-row]="part.quantityAvailable <= part.reorderLevel">
+              <td class="id">{{ part.partId }}</td>
+              <td class="name">
+                {{ part.name }}
+                <span class="inline-warning" *ngIf="part.quantityAvailable <= part.reorderLevel" title="Stock below reorder level">⚠️</span>
+              </td>
+              <td [class.qty-low]="part.quantityAvailable <= part.reorderLevel">
+                {{ part.quantityAvailable }}
+              </td>
+              <td>{{ part.reorderLevel }}</td>
+              <td>{{ part.cost | number:'1.2-2' }}</td>
+              <td>
+                <span class="stock-badge low" *ngIf="part.quantityAvailable <= part.reorderLevel">Low Stock</span>
+                <span class="stock-badge ok" *ngIf="part.quantityAvailable > part.reorderLevel">In Stock</span>
+              </td>
+              <td class="actions">
+                <button class="btn edit" (click)="openEdit(part)">Edit</button>
+                <button class="btn reorder" *ngIf="part.quantityAvailable <= part.reorderLevel" (click)="openReorder(part)">🔄 Reorder</button>
+                <button class="btn delete" (click)="delete(part)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" *ngIf="activeFilter === 'ALL' && totalPages > 1">
+        <button class="page-btn" [disabled]="currentPage === 0" (click)="prevPage()">← Prev</button>
+        <button class="page-btn" *ngFor="let p of pages(); trackBy: trackByNum"
+          [class.active]="p === currentPage" (click)="loadParts(p)">{{ p + 1 }}</button>
+        <button class="page-btn" [disabled]="currentPage === totalPages - 1" (click)="nextPage()">Next →</button>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingPart ? 'Edit Spare Part' : 'Add Spare Part' }}</h2>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Part Name *</label>
+        <input type="text" [(ngModel)]="form.name" placeholder="e.g. Brake Pad" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Quantity Available</label>
+          <input type="number" [(ngModel)]="form.quantityAvailable" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Reorder Level</label>
+          <input type="number" [(ngModel)]="form.reorderLevel" min="0" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Cost (₹)</label>
+        <input type="number" [(ngModel)]="form.cost" min="0" step="0.01" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn cancel" (click)="closeModal()">Cancel</button>
+      <button class="btn-primary" [disabled]="saving || !form.name.trim()" (click)="save()">
+        <span *ngIf="saving">Saving…</span>
+        <span *ngIf="!saving">{{ editingPart ? 'Update' : 'Add Part' }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Reorder Modal -->
+<div class="modal-backdrop" *ngIf="reorderPart" (click)="closeReorder()">
+  <div class="modal reorder-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Reorder Stock</h2>
+      <button class="close-btn" (click)="closeReorder()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="part-info-card">
+        <div class="part-info-row">
+          <span class="pi-label">Part</span>
+          <span class="pi-value">{{ reorderPart.name }}</span>
+        </div>
+        <div class="part-info-row">
+          <span class="pi-label">Current Stock</span>
+          <span class="pi-value qty-low">{{ reorderPart.quantityAvailable }} units</span>
+        </div>
+        <div class="part-info-row">
+          <span class="pi-label">Reorder Level</span>
+          <span class="pi-value">{{ reorderPart.reorderLevel }} units</span>
+        </div>
+        <div class="part-info-row">
+          <span class="pi-label">Shortage</span>
+          <span class="pi-value shortage">
+            {{ reorderPart.reorderLevel - reorderPart.quantityAvailable }} units below threshold
+          </span>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top: 1rem">
+        <label>Quantity to Restock *</label>
+        <div class="qty-input-row">
+          <button class="qty-btn" (click)="decrementReorder()">−</button>
+          <input type="number" [(ngModel)]="reorderAmount" min="1" class="qty-input" />
+          <button class="qty-btn" (click)="incrementReorder()">+</button>
+        </div>
+        <p class="qty-hint">
+          After restock: <strong>{{ reorderPart.quantityAvailable + reorderAmount }} units</strong>
+        </p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn cancel" (click)="closeReorder()">Cancel</button>
+      <button class="btn-reorder" [disabled]="reordering || reorderAmount <= 0" (click)="confirmReorder()">
+        <span *ngIf="reordering">Processing…</span>
+        <span *ngIf="!reordering">🔄 Confirm Reorder</span>
+      </button>
+    </div>
+  </div>
+</div>

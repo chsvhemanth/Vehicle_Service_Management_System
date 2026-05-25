@@ -1,0 +1,66 @@
+<div class="approvals">
+  <div class="page-header">
+    <div>
+      <h1>Agent Approvals</h1>
+      <p class="subtitle">Review and approve pending service agent registrations</p>
+    </div>
+    <button class="refresh-btn" (click)="loadAgents()">↻ Refresh</button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading pending agents…</div>
+
+  <ng-container *ngIf="!loading">
+    <div class="empty-state" *ngIf="agents.length === 0">
+      <div class="empty-check">✓</div>
+      <p class="empty-title">All caught up</p>
+      <p class="empty-sub">No pending agent registrations at this time.</p>
+    </div>
+
+    <ng-container *ngIf="agents.length > 0">
+      <div class="pending-bar">
+        <span class="pending-count">{{ agents.length }}</span>
+        <span class="pending-label">pending {{ agents.length === 1 ? 'registration' : 'registrations' }}</span>
+      </div>
+
+      <div class="agents-grid">
+        <div class="agent-card"
+          *ngFor="let agent of agents; trackBy: trackByUserId"
+          [class.processing]="processing === agent.userId">
+
+          <div class="agent-header">
+            <div class="agent-avatar">{{ agent.name?.charAt(0)?.toUpperCase() || '?' }}</div>
+            <div class="agent-identity">
+              <div class="agent-name">{{ agent.name }}</div>
+              <div class="agent-username">@{{ agent.userName }}</div>
+            </div>
+            <span class="status-badge pending">Pending</span>
+          </div>
+
+          <div class="agent-details">
+            <div class="detail-row">
+              <span class="detail-key">Specialization</span>
+              <span class="detail-val">{{ agent.specialization || '—' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-key">Contact</span>
+              <span class="detail-val">{{ agent.contactInfo || '—' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-key">User ID</span>
+              <span class="detail-val mono">#{{ agent.userId }}</span>
+            </div>
+          </div>
+
+          <div class="agent-footer">
+            <div class="processing-msg" *ngIf="processing === agent.userId">Processing…</div>
+            <ng-container *ngIf="processing !== agent.userId">
+              <button class="ac-btn deny" (click)="deny(agent.userId)">Deny</button>
+              <button class="ac-btn approve" (click)="approve(agent.userId)">Approve</button>
+            </ng-container>
+          </div>
+
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>

@@ -1,0 +1,294 @@
+<div class="detail-page">
+
+  <!-- Back -->
+  <a class="back-link" routerLink="/agent/my-services">
+    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+    Back to My Jobs
+  </a>
+
+  <div *ngIf="loading" class="loading">Loading service details…</div>
+  <div *ngIf="!loading && !service" class="error-state">Could not load this service.</div>
+
+  <ng-container *ngIf="!loading && service">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="ph-left">
+        <h1>{{ serviceTypeLabel(service.serviceType) }}</h1>
+        <span class="svc-id">SVC-{{ service.serviceId }}</span>
+      </div>
+      <span class="status-badge status-{{ service.status?.toLowerCase() }}">
+        {{ service.status }}
+      </span>
+    </div>
+
+    <!-- Two-column layout -->
+    <div class="detail-layout">
+
+      <!-- LEFT -->
+      <div class="left-col">
+
+        <!-- Service Info -->
+        <div class="panel-card">
+          <div class="card-title">Service Information</div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="lbl">Vehicle</span>
+              <span>{{ service.vehicleModel || '—' }}</span>
+            </div>
+            <div *ngIf="service.vehicleVin" class="info-item">
+              <span class="lbl">VIN</span>
+              <span class="mono">{{ service.vehicleVin }}</span>
+            </div>
+            <div class="info-item">
+              <span class="lbl">Scheduled</span>
+              <span>{{ service.scheduledDate | date:'mediumDate' }}</span>
+            </div>
+            <div *ngIf="service.completionDate" class="info-item">
+              <span class="lbl">Completed</span>
+              <span>{{ service.completionDate | date:'mediumDate' }}</span>
+            </div>
+            <div *ngIf="service.customerName" class="info-item">
+              <span class="lbl">Customer</span>
+              <span>{{ service.customerName }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Already-saved parts -->
+        <div *ngIf="service.partsList && service.partsList.length > 0" class="panel-card">
+          <div class="card-title">Parts Already Saved</div>
+          <table class="parts-table">
+            <thead><tr><th>Part ID</th><th>Qty Used</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let p of service.partsList; trackBy: trackByPartListId">
+                <td>Part #{{ p.partId }}</td>
+                <td>{{ p.quantityUsed }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="saved-note">These parts have already been deducted from inventory.</p>
+        </div>
+
+        <!-- Add Parts (accepted only) -->
+        <div *ngIf="isEditable" class="panel-card">
+          <div class="card-title">Add Parts</div>
+          <p class="parts-notice">
+            Adding parts will immediately deduct them from inventory stock.
+          </p>
+
+          <div class="selector-row">
+            <input
+              class="search-input"
+              type="text"
+              placeholder="Search parts by name…"
+              [(ngModel)]="partSearch" />
+            <input
+              class="qty-input"
+              type="number"
+              min="1"
+              [(ngModel)]="selectedQty"
+              placeholder="Qty" />
+            <button class="btn-add-part" (click)="addToCart()" [disabled]="!selectedPartId">
+              Add
+            </button>
+          </div>
+
+          <div *ngIf="partSearch && filteredParts.length > 0" class="parts-dropdown">
+            <button
+              *ngFor="let p of filteredParts"
+              class="part-option"
+              [class.selected]="selectedPartId == p.partId"
+              (click)="selectedPartId = p.partId; partSearch = p.name">
+              <span class="po-name">{{ p.name }}</span>
+              <span class="po-meta">Stock: {{ p.quantityAvailable }}&nbsp;·&nbsp;₹{{ p.cost | number:'1.2-2' }}</span>
+            </button>
+          </div>
+          <div *ngIf="partSearch && filteredParts.length === 0 && !partsLoading" class="no-results">
+            No parts match "{{ partSearch }}"
+          </div>
+
+          <ng-container *ngIf="cart.length > 0">
+            <table class="parts-table" style="margin-top:0.75rem">
+              <thead><tr><th>Part</th><th>Unit Cost</th><th>Qty</th><th>Est. Total</th><th></th></tr></thead>
+              <tbody>
+                <tr *ngFor="let item of cart; trackBy: trackByPartId">
+                  <td>{{ item.part.name }}</td>
+                  <td>₹{{ item.part.cost | number:'1.2-2' }}</td>
+                  <td>
+                    <input
+                      class="qty-cell"
+                      type="number"
+                      min="1"
+                      [value]="item.quantity"
+                      (change)="updateQty(item.part.partId, +$any($event.target).value)" />
+                  </td>
+                  <td>₹{{ (item.part.cost * item.quantity) | number:'1.2-2' }}</td>
+                  <td>
+                    <button class="remove-btn" (click)="removeFromCart(item.part.partId)">
+                      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="cart-total">
+              Estimated parts cost: <strong>₹{{ cartTotal | number:'1.2-2' }}</strong>
+            </div>
+            <button class="btn-save" [disabled]="saving" (click)="saveParts()">
+              <span *ngIf="saving">Saving…</span>
+              <span *ngIf="!saving">Save Parts to Service</span>
+            </button>
+          </ng-container>
+
+          <div *ngIf="cart.length === 0" class="cart-empty">Search above to add parts to this service.</div>
+        </div>
+
+      </div><!-- /left-col -->
+
+      <!-- RIGHT -->
+      <div class="right-col">
+        <div class="panel-card">
+          <div class="card-title">Actions</div>
+
+          <ng-container *ngIf="isEditable">
+            <div class="action-hint">
+              Add all required parts first, then mark the service as completed.
+            </div>
+            <button class="btn-action success" (click)="openCompleteModal()">
+              Mark as Completed
+            </button>
+          </ng-container>
+
+          <ng-container *ngIf="isCompleted">
+            <div class="completed-check">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Service Completed
+            </div>
+
+            <ng-container *ngIf="!invoiceGenerated">
+              <div class="action-hint">Generate an invoice so the customer can view billing details.</div>
+              <button class="btn-action invoice" (click)="openInvoiceModal()">
+                Generate Invoice
+              </button>
+            </ng-container>
+            <div *ngIf="invoiceGenerated" class="invoice-done">
+              Invoice generated! The customer can now view it from their account.
+            </div>
+          </ng-container>
+
+          <div *ngIf="!isEditable && !isCompleted" class="action-hint">No actions available for this service status.</div>
+        </div>
+      </div><!-- /right-col -->
+
+    </div><!-- /detail-layout -->
+
+  </ng-container>
+
+</div>
+
+<!-- Mark as Completed Modal -->
+<div *ngIf="showCompleteModal" class="modal-backdrop" (click)="closeCompleteModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div class="modal-icon complete">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Mark as Completed?</h2>
+        <p>This will close the service job. Make sure all parts have been saved before proceeding.</p>
+      </div>
+      <button class="close-btn" (click)="closeCompleteModal()">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="confirm-summary" *ngIf="service">
+        <div class="cs-row">
+          <span class="cs-key">Service</span>
+          <span class="cs-val">{{ serviceTypeLabel(service.serviceType) }}</span>
+        </div>
+        <div class="cs-row">
+          <span class="cs-key">Vehicle</span>
+          <span class="cs-val">{{ service.vehicleModel || '—' }}</span>
+        </div>
+        <div class="cs-row">
+          <span class="cs-key">Parts Saved</span>
+          <span class="cs-val">{{ service.partsList?.length ?? 0 }} part(s)</span>
+        </div>
+      </div>
+      <div class="warning-note">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+        This action cannot be undone.
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeCompleteModal()" [disabled]="completing">
+        Cancel
+      </button>
+      <button class="btn-confirm complete" (click)="confirmComplete()" [disabled]="completing">
+        <span *ngIf="completing">Processing…</span>
+        <span *ngIf="!completing">Yes, Mark as Completed</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Generate Invoice Modal -->
+<div *ngIf="showInvoiceModal" class="modal-backdrop" (click)="closeInvoiceModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div class="modal-icon invoice">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Generate Invoice?</h2>
+        <p>An invoice will be created for this service and made available to the customer.</p>
+      </div>
+      <button class="close-btn" (click)="closeInvoiceModal()">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="confirm-summary" *ngIf="service">
+        <div class="cs-row">
+          <span class="cs-key">Service</span>
+          <span class="cs-val">{{ serviceTypeLabel(service.serviceType) }}</span>
+        </div>
+        <div class="cs-row">
+          <span class="cs-key">Vehicle</span>
+          <span class="cs-val">{{ service.vehicleModel || '—' }}</span>
+        </div>
+        <div class="cs-row">
+          <span class="cs-key">Parts Used</span>
+          <span class="cs-val">{{ service.partsList?.length ?? 0 }} part(s)</span>
+        </div>
+        <div *ngIf="service.completionDate" class="cs-row">
+          <span class="cs-key">Completed On</span>
+          <span class="cs-val">{{ service.completionDate | date:'mediumDate' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeInvoiceModal()" [disabled]="generating">
+        Cancel
+      </button>
+      <button class="btn-confirm invoice" (click)="confirmGenerateInvoice()" [disabled]="generating">
+        <span *ngIf="generating">Generating…</span>
+        <span *ngIf="!generating">Generate Invoice</span>
+      </button>
+    </div>
+
+  </div>
+</div>

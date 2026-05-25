@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            corsConfigurations:
+              '[/**]':
+                allowedOrigins:
+                  - "http://localhost:4200"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - PATCH
+                  - OPTIONS
+                allowedHeaders:
+                  - "*"
+                allowCredentials: true
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: inventory-service
+              uri: lb://inventoryservice
+              predicates:
+                - Path=/api/inventoryservice/**
+              filters:
+                - AuthenticationFilter
+
+            - id: vehicle-service
+              uri: lb://vehicleservice
+              predicates:
+                - Path=/api/vehicles/**
+              filters:
+                - AuthenticationFilter
+
+            - id: scheduling-service
+              uri: lb://servicescheduling
+              predicates:
+                - Path=/api/serviceRecord/**, /api/servicePartRelation/**
+              filters:
+                - AuthenticationFilter
+
+            - id: invoice-service
+              uri: lb://invoiceservice
+              predicates:
+                - Path=/api/invoices/**
+              filters:
+                - AuthenticationFilter
+
+            # --- PUBLIC AUTH ROUTES ---
+            - id: auth-service-public
+              uri: lb://authservice
+              predicates:
+                - Path=/auth/**
+
+            # --- SECURED ADMIN ROUTES ---
+            - id: auth-service-admin
+              uri: lb://authservice
+              predicates:
+                - Path=/admin/**
+              filters:
+                - AuthenticationFilter
+
+server:
+  port: 8000
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

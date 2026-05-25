@@ -1,0 +1,300 @@
+<div class="home">
+
+  <!-- ── Navbar ─────────────────────────────────────────────────────────── -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="nav-brand" routerLink="/">
+        <div class="brand-logo">A</div>
+        <span class="brand-name">AutoTrack</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#roles">For You</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn-nav-outline" routerLink="/login">Log In</a>
+        <a class="btn-nav-fill"    routerLink="/signup">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Hero ───────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">Vehicle Service Management Platform</div>
+      <h1 class="hero-title">
+        Your vehicles, your services,<br>
+        <span class="hero-accent">all in one place</span>
+      </h1>
+      <p class="hero-sub">
+        AutoTrack connects car owners, service agents, and administrators on a single
+        platform — from booking a service to generating the final invoice.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-hero-primary" routerLink="/signup">Get Started Free</a>
+        <a class="btn-hero-ghost"   routerLink="/login">Sign In</a>
+      </div>
+
+      <!-- Dashboard preview card -->
+      <div class="hero-card">
+        <div class="hc-topbar">
+          <div class="hc-dot red"></div>
+          <div class="hc-dot amber"></div>
+          <div class="hc-dot green"></div>
+          <span class="hc-url">autotrack.app / dashboard</span>
+        </div>
+        <div class="hc-body">
+          <div class="hc-sidebar">
+            <div class="hc-sb-item active"></div>
+            <div class="hc-sb-item"></div>
+            <div class="hc-sb-item"></div>
+            <div class="hc-sb-item"></div>
+          </div>
+          <div class="hc-content">
+            <div class="hc-stat-row">
+              <div class="hc-stat teal">
+                <div class="hcs-label">Vehicles</div>
+                <div class="hcs-value">3</div>
+              </div>
+              <div class="hc-stat blue">
+                <div class="hcs-label">Active</div>
+                <div class="hcs-value">2</div>
+              </div>
+              <div class="hc-stat green">
+                <div class="hcs-label">Done</div>
+                <div class="hcs-value">8</div>
+              </div>
+            </div>
+            <div class="hc-card-row">
+              <div class="hc-svc-card"></div>
+              <div class="hc-svc-card"></div>
+            </div>
+            <div class="hc-card-row">
+              <div class="hc-svc-card wide"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+  </section>
+
+  <!-- ── Stats Strip ─────────────────────────────────────────────────────── -->
+  <section class="stats-strip">
+    <div class="stats-inner">
+      <div class="stat-item"><div class="si-value">3</div><div class="si-label">User Roles</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="si-value">9</div><div class="si-label">Service Types</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="si-value">Real-time</div><div class="si-label">Status Tracking</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="si-value">Auto</div><div class="si-label">Invoice Generation</div></div>
+    </div>
+  </section>
+
+  <!-- ── Features ────────────────────────────────────────────────────────── -->
+  <section class="features" id="features">
+    <div class="section-inner">
+      <div class="section-eyebrow">What We Offer</div>
+      <h2 class="section-title">Everything you need to run a service centre</h2>
+      <p class="section-sub">One platform handles bookings, inventory, agent workflows, and invoicing end-to-end.</p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="fc-icon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <h3>Easy Service Booking</h3>
+          <p>Customers pick a vehicle, choose a service type, and set a date — all in three clicks.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+          </div>
+          <h3>Live Status Tracking</h3>
+          <p>Every service moves through clear stages — Pending, Accepted, Completed.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 10V7"/>
+            </svg>
+          </div>
+          <h3>Inventory Management</h3>
+          <p>Admins track spare parts stock in real time. Low-stock alerts and one-click reordering.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <h3>Automatic Invoicing</h3>
+          <p>When an agent marks a job complete, a detailed invoice is generated instantly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+          </div>
+          <h3>Agent Approval Flow</h3>
+          <p>New service agents register and wait for admin approval before they can accept jobs.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <h3>Role-Based Access</h3>
+          <p>Three distinct roles — Customer, Service Agent, Admin — each with their own secure dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How It Works ─────────────────────────────────────────────────────── -->
+  <section class="hiw" id="how-it-works">
+    <div class="section-inner">
+      <div class="section-eyebrow">The Process</div>
+      <h2 class="section-title">From booking to invoice in four steps</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h3>Customer Books a Service</h3>
+            <p>Log in, select your vehicle, pick a service type and a preferred date.</p>
+          </div>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h3>Agent Accepts the Job</h3>
+            <p>Available service agents see all pending requests and accept the ones they can handle.</p>
+          </div>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h3>Parts Logged &amp; Service Completed</h3>
+            <p>The agent adds spare parts used, deducting them from inventory automatically.</p>
+          </div>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-body">
+            <h3>Invoice Generated</h3>
+            <p>A full invoice with parts breakdown and totals is generated for the customer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Roles ────────────────────────────────────────────────────────────── -->
+  <section class="roles" id="roles">
+    <div class="section-inner">
+      <div class="section-eyebrow">Built For Everyone</div>
+      <h2 class="section-title">A dedicated experience for every role</h2>
+      <div class="roles-grid">
+        <div class="role-card customer">
+          <div class="role-header">
+            <div class="role-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+            </div>
+            <div class="role-label">Customer</div>
+          </div>
+          <h3>Own Your Vehicle History</h3>
+          <ul class="role-features">
+            <li>Register multiple vehicles</li>
+            <li>Book any of 9 service types</li>
+            <li>Track service status in real time</li>
+            <li>View full invoice breakdowns</li>
+            <li>Cancel pending bookings anytime</li>
+          </ul>
+          <a class="role-cta" routerLink="/signup">Sign Up as Customer</a>
+        </div>
+        <div class="role-card agent">
+          <div class="role-badge">Most Active</div>
+          <div class="role-header">
+            <div class="role-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <div class="role-label">Service Agent</div>
+          </div>
+          <h3>Manage Your Workload</h3>
+          <ul class="role-features">
+            <li>Browse all available pending jobs</li>
+            <li>Accept jobs with one click</li>
+            <li>Log parts used per service</li>
+            <li>Mark jobs as completed</li>
+            <li>Generate invoices instantly</li>
+          </ul>
+          <a class="role-cta" routerLink="/signup">Register as Agent</a>
+        </div>
+        <div class="role-card admin">
+          <div class="role-header">
+            <div class="role-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </div>
+            <div class="role-label">Administrator</div>
+          </div>
+          <h3>Full System Control</h3>
+          <ul class="role-features">
+            <li>Approve or deny service agents</li>
+            <li>Manage spare parts inventory</li>
+            <li>View all invoices by status</li>
+            <li>Update payment statuses</li>
+            <li>Monitor system-wide activity</li>
+          </ul>
+          <a class="role-cta" routerLink="/login">Admin Login</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA Banner ─────────────────────────────────────────────────────── -->
+  <section class="cta-banner">
+    <div class="cta-inner">
+      <h2>Ready to get started?</h2>
+      <p>Join AutoTrack today and bring your vehicle service management into the modern era.</p>
+      <div class="cta-actions">
+        <a class="btn-cta-primary" routerLink="/signup">Create an Account</a>
+        <a class="btn-cta-ghost"   routerLink="/login">Sign In</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="brand-logo">A</div>
+        <span class="brand-name">AutoTrack</span>
+      </div>
+      <p class="footer-copy">Vehicle Service Management Platform &nbsp;·&nbsp; Built for workshops, drivers and admins.</p>
+      <div class="footer-links">
+        <a routerLink="/login">Sign In</a>
+        <a routerLink="/signup">Sign Up</a>
+      </div>
+    </div>
+  </footer>
+
+</div>

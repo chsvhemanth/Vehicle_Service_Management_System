@@ -1,0 +1,219 @@
+<div class="services-page">
+
+  <div class="page-header">
+    <div>
+      <h1>My Services</h1>
+      <p class="subtitle">Book a new service or track your existing ones</p>
+    </div>
+  </div>
+
+  <div class="page-layout">
+
+    <!-- ── LEFT: Booking Panel ──────────────────────── -->
+    <aside class="booking-panel">
+      <div class="bp-header">
+        <div class="bp-title">Book a Service</div>
+        <div class="bp-subtitle">Complete the three steps below</div>
+      </div>
+
+      <div class="bp-body">
+
+        <!-- Step 1: Vehicle -->
+        <div class="book-step">
+          <div class="step-label">
+            <span class="step-num" [class.done]="!!bookForm.vehicleId">
+              {{ bookForm.vehicleId ? '✓' : '1' }}
+            </span>
+            <span class="step-title">Select Vehicle</span>
+          </div>
+
+          <div class="no-vehicles" *ngIf="vehicles.length === 0">
+            No vehicles registered. Go to <strong>My Vehicles</strong> to add one.
+          </div>
+
+          <div class="vehicle-cards" *ngIf="vehicles.length > 0">
+            <button class="vehicle-card"
+              *ngFor="let v of vehicles; trackBy: trackByVehicleId"
+              [class.selected]="bookForm.vehicleId == v.vehicleId"
+              (click)="selectVehicle(v)">
+              <div class="vc-model">{{ v.model }}</div>
+              <div class="vc-meta">{{ v.year }} &nbsp;·&nbsp; <span class="vc-vin">{{ v.vin }}</span></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="step-divider"></div>
+
+        <!-- Step 2: Service Type -->
+        <div class="book-step">
+          <div class="step-label">
+            <span class="step-num" [class.done]="!!bookForm.serviceType">
+              {{ bookForm.serviceType ? '✓' : '2' }}
+            </span>
+            <span class="step-title">Service Type</span>
+          </div>
+          <div class="service-grid">
+            <button class="service-card"
+              *ngFor="let t of serviceTypeOptions; trackBy: trackByValue"
+              [class.selected]="bookForm.serviceType === t.value"
+              (click)="selectServiceType(t)">
+              <div class="sc-label">{{ t.label }}</div>
+              <div class="sc-desc">{{ t.desc }}</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="step-divider"></div>
+
+        <!-- Step 3: Date -->
+        <div class="book-step">
+          <div class="step-label">
+            <span class="step-num" [class.done]="!!bookForm.scheduledDate">
+              {{ bookForm.scheduledDate ? '✓' : '3' }}
+            </span>
+            <span class="step-title">Preferred Date</span>
+          </div>
+          <input class="date-input" type="date" [(ngModel)]="bookForm.scheduledDate" [min]="today" />
+          <p class="date-hint">Select a date from today onwards</p>
+        </div>
+
+        <!-- Summary -->
+        <div class="booking-summary" *ngIf="bookingReady">
+          <div class="bs-label">Booking Summary</div>
+          <div class="bs-rows">
+            <div class="bs-row"><span class="bs-key">Vehicle</span><span class="bs-val">{{ selectedVehicle?.model }}</span></div>
+            <div class="bs-row"><span class="bs-key">Service</span><span class="bs-val">{{ selectedServiceType?.label }}</span></div>
+            <div class="bs-row"><span class="bs-key">Date</span><span class="bs-val">{{ bookForm.scheduledDate | date:'mediumDate' }}</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="bp-footer">
+        <button class="btn-book" [disabled]="booking || !bookingReady" (click)="confirmBook()">
+          <span *ngIf="booking">Confirming…</span>
+          <span *ngIf="!booking">Confirm Booking</span>
+        </button>
+        <button class="btn-reset" *ngIf="bookingReady" (click)="resetForm()">Clear</button>
+      </div>
+    </aside>
+
+    <!-- ── RIGHT: My Services ───────────────────────────── -->
+    <section class="services-panel">
+
+      <div class="filter-bar">
+        <button class="filter-tab"
+          *ngFor="let f of filters; trackBy: trackByFilter"
+          [class.active]="activeFilter === f"
+          (click)="setFilter(f)">
+          {{ filterLabel(f) }}
+          <span class="count-badge" *ngIf="filterCount(f) > 0">{{ filterCount(f) }}</span>
+        </button>
+      </div>
+
+      <div class="loading" *ngIf="loading">Loading services…</div>
+
+      <ng-container *ngIf="!loading">
+        <div class="empty-state" *ngIf="displayServices.length === 0">
+          <div class="empty-title">
+            {{ activeFilter === 'ALL' ? 'No services yet' : 'No ' + filterLabel(activeFilter).toLowerCase() + ' services' }}
+          </div>
+          <div class="empty-sub">
+            {{ activeFilter === 'ALL' ? 'Booked services will appear here.' : 'Nothing to show for this filter.' }}
+          </div>
+        </div>
+
+        <div class="services-grid" *ngIf="displayServices.length > 0">
+          <div class="service-card"
+            *ngFor="let s of displayServices; trackBy: trackByServiceId"
+            [ngClass]="'sc-' + statusClass(s.status)">
+
+            <div class="sc-header">
+              <div class="sc-header-left">
+                <div class="sc-type">{{ serviceTypeLabel(s.serviceType) }}</div>
+                <div class="sc-id">SVC-{{ s.serviceId }}</div>
+              </div>
+              <span class="status-badge" [ngClass]="statusClass(s.status)">
+                {{ statusLabel(s.status) }}
+              </span>
+            </div>
+
+            <div class="sc-body">
+              <div class="sc-row"><span class="sc-key">Vehicle</span><span class="sc-val">{{ s.vehicleModel || '—' }}</span></div>
+              <div class="sc-row"><span class="sc-key">Scheduled</span><span class="sc-val">{{ s.scheduledDate | date:'mediumDate' }}</span></div>
+              <div class="sc-row" *ngIf="s.status?.toUpperCase() === 'IN_PROGRESS'">
+                <span class="sc-key">Status</span>
+                <span class="sc-val inprogress-text">Currently being serviced</span>
+              </div>
+            </div>
+
+            <div class="sc-footer">
+              <button class="sc-btn invoice" *ngIf="s.status?.toUpperCase() === 'COMPLETED'" (click)="viewInvoice(s)">View Invoice</button>
+              <button class="sc-btn cancel-svc" *ngIf="s.status?.toUpperCase() === 'PENDING'" (click)="cancel(s)">Cancel</button>
+              <span class="sc-note" *ngIf="s.status?.toUpperCase() === 'ACCEPTED' || s.status?.toUpperCase() === 'IN_PROGRESS'">No action available</span>
+              <span class="sc-note" *ngIf="s.status?.toUpperCase() === 'CANCELLED'">Cancelled</span>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+
+    </section>
+  </div>
+</div>
+
+<!-- Invoice Modal -->
+<div class="modal-backdrop" *ngIf="invoiceService || invoiceLoading" (click)="closeInvoice()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>Invoice Details</h2>
+        <span class="inv-id" *ngIf="invoiceData">Invoice #{{ invoiceData.invoiceId }}</span>
+      </div>
+      <button class="close-btn" (click)="closeInvoice()">✕</button>
+    </div>
+
+    <div class="modal-loading" *ngIf="invoiceLoading">Loading invoice…</div>
+
+    <ng-container *ngIf="!invoiceLoading && invoiceData">
+      <div class="modal-body">
+        <div class="inv-grid">
+          <div class="inv-item"><span class="lbl">Service</span><span>{{ invoiceData.serviceType || '—' }}</span></div>
+          <div class="inv-item"><span class="lbl">Vehicle</span><span>{{ invoiceData.vehicleModel || '—' }}</span></div>
+          <div class="inv-item"><span class="lbl">VIN</span><span class="mono">{{ invoiceData.vehicleVin || '—' }}</span></div>
+          <div class="inv-item"><span class="lbl">Agent</span><span>{{ invoiceData.agentName || '—' }}</span></div>
+          <div class="inv-item"><span class="lbl">Completed</span><span>{{ invoiceData.completionDate | date:'mediumDate' }}</span></div>
+          <div class="inv-item">
+            <span class="lbl">Payment</span>
+            <span class="status-badge" [ngClass]="invoiceData.paymentStatus?.toLowerCase()">{{ invoiceData.paymentStatus }}</span>
+          </div>
+        </div>
+
+        <ng-container *ngIf="invoiceData.lineItems?.length">
+          <div class="inv-section-title">Parts Used</div>
+          <table class="parts-table">
+            <thead><tr><th>Part</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let item of invoiceData.lineItems">
+                <td>{{ item.partName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.unitPrice.toFixed(2) }}</td>
+                <td>₹{{ item.subtotal.toFixed(2) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </ng-container>
+
+        <div class="cost-summary">
+          <div class="cost-row"><span>Labour Fee</span><span>₹{{ invoiceData.laborFee.toFixed(2) }}</span></div>
+          <div class="cost-row"><span>Parts Cost</span><span>₹{{ invoiceData.partsCost.toFixed(2) }}</span></div>
+          <div class="cost-row total"><span>Total Amount</span><span>₹{{ invoiceData.totalAmount.toFixed(2) }}</span></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" (click)="closeInvoice()">Close</button>
+    </div>
+  </div>
+</div>

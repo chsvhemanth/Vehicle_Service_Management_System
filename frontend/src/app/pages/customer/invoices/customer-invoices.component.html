@@ -1,0 +1,105 @@
+<div class="invoices">
+
+  <div class="page-header">
+    <div>
+      <h1>My Invoices</h1>
+      <p class="subtitle">Invoices for your completed services · {{ completedServices.length }} records</p>
+    </div>
+    <button class="refresh-btn" (click)="loadInvoices()">↻ Refresh</button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading invoice history…</div>
+
+  <ng-container *ngIf="!loading">
+    <div class="empty-state" *ngIf="completedServices.length === 0">
+      <span>🧾</span>
+      <p>No completed services found. Your invoices will appear here once a service is completed.</p>
+    </div>
+
+    <div class="table-wrap" *ngIf="completedServices.length > 0">
+      <table class="invoices-table">
+        <thead>
+          <tr>
+            <th>Service ID</th>
+            <th>Service Type</th>
+            <th>Vehicle</th>
+            <th>Scheduled Date</th>
+            <th>Invoice</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of completedServices; trackBy: trackByServiceId"
+            [class.loading-row]="activeServiceId === s.serviceId && invoiceLoading">
+            <td class="id">SVC-{{ s.serviceId }}</td>
+            <td class="service-type">{{ s.serviceType.replace('_', ' ') }}</td>
+            <td>{{ s.vehicleModel || '—' }}</td>
+            <td>{{ s.scheduledDate | date:'mediumDate' }}</td>
+            <td>
+              <button class="btn view-invoice"
+                [disabled]="activeServiceId === s.serviceId && invoiceLoading"
+                (click)="viewInvoice(s)">
+                <span *ngIf="activeServiceId === s.serviceId && invoiceLoading">Loading…</span>
+                <span *ngIf="!(activeServiceId === s.serviceId && invoiceLoading)">🧾 View Invoice</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+</div>
+
+<!-- Invoice Detail Modal -->
+<div class="modal-backdrop" *ngIf="selectedInvoice" (click)="closeInvoice()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Invoice #{{ selectedInvoice.invoiceId }}</h2>
+        <span class="status-badge" [ngClass]="paymentClass(selectedInvoice.paymentStatus)">
+          {{ selectedInvoice.paymentStatus }}
+        </span>
+      </div>
+      <button class="close-btn" (click)="closeInvoice()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="detail-section">
+        <h3>Service Details</h3>
+        <div class="detail-grid">
+          <div class="detail-item"><span class="label">Service</span><span>{{ selectedInvoice.serviceType || '—' }}</span></div>
+          <div class="detail-item"><span class="label">Vehicle</span><span>{{ selectedInvoice.vehicleModel || '—' }}</span></div>
+          <div class="detail-item"><span class="label">VIN</span><span class="mono">{{ selectedInvoice.vehicleVin || '—' }}</span></div>
+          <div class="detail-item"><span class="label">Agent</span><span>{{ selectedInvoice.agentName || '—' }}</span></div>
+          <div class="detail-item"><span class="label">Scheduled</span><span>{{ selectedInvoice.scheduledDate | date:'mediumDate' }}</span></div>
+          <div class="detail-item"><span class="label">Completed</span><span>{{ selectedInvoice.completionDate | date:'mediumDate' }}</span></div>
+        </div>
+      </div>
+
+      <div class="detail-section" *ngIf="selectedInvoice.lineItems?.length">
+        <h3>Parts Used</h3>
+        <table class="parts-table">
+          <thead><tr><th>Part</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let item of selectedInvoice.lineItems">
+              <td>{{ item.partName }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.unitPrice | number:'1.2-2' }}</td>
+              <td>₹{{ item.subtotal | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cost-summary">
+        <div class="cost-row"><span>Labour Fee</span><span>₹{{ selectedInvoice.laborFee | number:'1.2-2' }}</span></div>
+        <div class="cost-row"><span>Parts Cost</span><span>₹{{ selectedInvoice.partsCost | number:'1.2-2' }}</span></div>
+        <div class="cost-row total"><span>Total Amount</span><span>₹{{ selectedInvoice.totalAmount | number:'1.2-2' }}</span></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn cancel" (click)="closeInvoice()">Close</button>
+    </div>
+  </div>
+</div>

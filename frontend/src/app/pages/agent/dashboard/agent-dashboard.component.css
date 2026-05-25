@@ -1,0 +1,26 @@
+.dashboard { max-width: 900px; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.75rem; font-weight: 800; color: #0f172a; margin: 0; }
+.subtitle { color: #64748b; font-size: 0.9rem; margin: 0.25rem 0 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.stat-card { padding: 1.25rem; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0; }
+.stat-card.amber { border-top: 3px solid #f59e0b; }
+.stat-card.blue { border-top: 3px solid #3b82f6; }
+.stat-card.green { border-top: 3px solid #22c55e; }
+.stat-label { font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem; }
+.stat-value { font-size: 2rem; font-weight: 900; color: #0f172a; line-height: 1; margin-bottom: 0.25rem; }
+.stat-hint { font-size: 0.78rem; color: #94a3b8; }
+.section-title { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; }
+.actions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.action-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; text-decoration: none; transition: all 0.2s; }
+.action-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.ac-icon { width: 40px; height: 40px; min-width: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.ac-icon svg { width: 20px; height: 20px; }
+.ac-icon.amber { background: #fef3c7; color: #d97706; }
+.ac-icon.indigo { background: #eef2ff; color: #6366f1; }
+.ac-text { flex: 1; }
+.ac-title { font-size: 0.9rem; font-weight: 700; color: #0f172a; margin-bottom: 0.2rem; }
+.ac-sub { font-size: 0.78rem; color: #64748b; }
+.ac-badge { padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+.ac-badge.amber { background: #fef3c7; color: #92400e; }
+.ac-badge.indigo { background: #eef2ff; color: #4338ca; }

@@ -1,0 +1,80 @@
+<div class="my-services-page">
+
+  <div class="page-header">
+    <div>
+      <h1>My Jobs</h1>
+      <p class="subtitle">Services you have accepted or are currently working on</p>
+    </div>
+    <button class="refresh-btn" (click)="load()">Refresh</button>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <button
+      *ngFor="let f of filters; trackBy: trackByFilter"
+      class="filter-tab"
+      [class.active]="activeFilter === f"
+      (click)="setFilter(f)">
+      {{ filterLabel(f) }}
+      <span *ngIf="filterCount(f) > 0" class="count-badge">{{ filterCount(f) }}</span>
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading your jobs…</div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="displayServices.length === 0" class="empty-state">
+      <div class="empty-title">No jobs here</div>
+      <div class="empty-sub">
+        {{ activeFilter === 'ALL' ? 'Accept a job from Available Jobs to get started.' : 'Nothing to show for this filter.' }}
+      </div>
+    </div>
+
+    <div *ngIf="displayServices.length > 0" class="services-grid">
+      <div
+        *ngFor="let s of displayServices; trackBy: trackByServiceId"
+        class="service-card sc-{{ statusClass(s.status) }}">
+
+        <div class="sc-header">
+          <div class="sc-left">
+            <div class="sc-type">{{ serviceTypeLabel(s.serviceType) }}</div>
+            <div class="sc-id">SVC-{{ s.serviceId }}</div>
+          </div>
+          <span class="status-badge {{ statusClass(s.status) }}">
+            {{ statusLabel(s.status) }}
+          </span>
+        </div>
+
+        <div class="sc-body">
+          <div class="sc-row">
+            <span class="sc-key">Vehicle</span>
+            <span class="sc-val">{{ s.vehicleModel || '—' }}</span>
+          </div>
+          <div *ngIf="s.vehicleVin" class="sc-row">
+            <span class="sc-key">VIN</span>
+            <span class="sc-val mono">{{ s.vehicleVin }}</span>
+          </div>
+          <div class="sc-row">
+            <span class="sc-key">Scheduled</span>
+            <span class="sc-val">{{ s.scheduledDate | date:'mediumDate' }}</span>
+          </div>
+          <div *ngIf="s.completionDate" class="sc-row">
+            <span class="sc-key">Completed</span>
+            <span class="sc-val">{{ s.completionDate | date:'mediumDate' }}</span>
+          </div>
+        </div>
+
+        <div class="sc-footer">
+          <a *ngIf="s.status?.toLowerCase() === 'accepted'" class="sc-btn primary" [routerLink]="['/agent/service', s.serviceId]">
+            Open Job
+          </a>
+          <a *ngIf="s.status?.toLowerCase() === 'completed'" class="sc-btn ghost" [routerLink]="['/agent/service', s.serviceId]">
+            View Details
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </ng-container>
+
+</div>

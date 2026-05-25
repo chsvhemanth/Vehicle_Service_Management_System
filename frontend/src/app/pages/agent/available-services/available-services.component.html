@@ -1,0 +1,117 @@
+<div class="available-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Available Jobs</h1>
+      <p class="subtitle">Pending service requests you can accept</p>
+    </div>
+    <button class="refresh-btn" (click)="load()">Refresh</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading available jobs…</div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="services.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="empty-title">All caught up!</div>
+      <div class="empty-sub">There are no pending jobs available right now.</div>
+    </div>
+
+    <div *ngIf="services.length > 0" class="jobs-grid">
+      <div class="job-card" *ngFor="let s of services; trackBy: trackByServiceId">
+        <div class="jc-header">
+          <div class="jc-type">{{ serviceLabel(s.serviceType) }}</div>
+          <span class="jc-id">SVC-{{ s.serviceId }}</span>
+        </div>
+
+        <div class="jc-body">
+          <div class="jc-row">
+            <span class="jc-key">Vehicle</span>
+            <span class="jc-val">{{ s.vehicleModel || '—' }}</span>
+          </div>
+          <div class="jc-row">
+            <span class="jc-key">Scheduled</span>
+            <span class="jc-val">{{ s.scheduledDate | date:'mediumDate' }}</span>
+          </div>
+          <div *ngIf="s.customerName" class="jc-row">
+            <span class="jc-key">Customer</span>
+            <span class="jc-val">{{ s.customerName }}</span>
+          </div>
+        </div>
+
+        <div class="jc-footer">
+          <button class="btn-accept" (click)="promptAccept(s)">
+            Accept Job
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+</div>
+
+<!-- Confirm Accept Modal -->
+<div *ngIf="pendingAccept" class="modal-backdrop" (click)="cancelAccept()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div class="modal-icon accept">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Accept This Job?</h2>
+        <p>This job will be assigned to you and removed from the available list.</p>
+      </div>
+      <button class="close-btn" (click)="cancelAccept()">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="job-summary">
+        <div class="js-row">
+          <span class="js-key">Service Type</span>
+          <span class="js-val">{{ serviceLabel(pendingAccept.serviceType) }}</span>
+        </div>
+        <div class="js-row">
+          <span class="js-key">Vehicle</span>
+          <span class="js-val">{{ pendingAccept.vehicleModel || '—' }}</span>
+        </div>
+        <div *ngIf="pendingAccept.vehicleVin" class="js-row">
+          <span class="js-key">VIN</span>
+          <span class="js-val mono">{{ pendingAccept.vehicleVin }}</span>
+        </div>
+        <div class="js-row">
+          <span class="js-key">Scheduled Date</span>
+          <span class="js-val">{{ pendingAccept.scheduledDate | date:'fullDate' }}</span>
+        </div>
+        <div *ngIf="pendingAccept.customerName" class="js-row">
+          <span class="js-key">Customer</span>
+          <span class="js-val">{{ pendingAccept.customerName }}</span>
+        </div>
+        <div class="js-row">
+          <span class="js-key">Job ID</span>
+          <span class="js-val mono">SVC-{{ pendingAccept.serviceId }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cancelAccept()" [disabled]="accepting">
+        Cancel
+      </button>
+      <button class="btn-confirm accept" (click)="confirmAccept()" [disabled]="accepting">
+        <span *ngIf="accepting">Accepting…</span>
+        <span *ngIf="!accepting">Yes, Accept Job</span>
+      </button>
+    </div>
+
+  </div>
+</div>

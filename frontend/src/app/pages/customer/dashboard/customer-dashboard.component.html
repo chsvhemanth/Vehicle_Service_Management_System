@@ -1,0 +1,70 @@
+<div class="dashboard">
+  <div class="page-header">
+    <div>
+      <h1>Welcome back, {{ username }} 👋</h1>
+      <p class="subtitle">Here's a quick overview of your vehicles and services.</p>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading…</div>
+
+  <ng-container *ngIf="!loading">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🚘</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ totalVehicles }}</div>
+          <div class="stat-label">My Vehicles</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ activeServices }}</div>
+          <div class="stat-label">Active Services</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ completedServices }}</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🚫</div>
+        <div class="stat-info">
+          <div class="stat-value">{{ cancelledServices }}</div>
+          <div class="stat-label">Cancelled</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <h2>Quick Actions</h2>
+      <div class="action-cards">
+        <a class="action-card" routerLink="/customer/vehicles">
+          <span class="action-icon">🚘</span>
+          <div>
+            <div class="action-title">Manage Vehicles</div>
+            <div class="action-desc">Add, edit or remove your registered vehicles</div>
+          </div>
+        </a>
+        <a class="action-card" routerLink="/customer/services">
+          <span class="action-icon">🔧</span>
+          <div>
+            <div class="action-title">Book a Service</div>
+            <div class="action-desc">Schedule a new maintenance or repair service</div>
+          </div>
+        </a>
+        <a class="action-card" routerLink="/customer/invoices">
+          <span class="action-icon">🧾</span>
+          <div>
+            <div class="action-title">My Invoices</div>
+            <div class="action-desc">View and track invoices for completed services</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </ng-container>
+</div>

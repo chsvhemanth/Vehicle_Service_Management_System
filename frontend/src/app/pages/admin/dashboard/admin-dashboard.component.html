@@ -1,0 +1,71 @@
+<div class="dashboard">
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="subtitle">AutoTrack system overview</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <a class="stat-card accent-amber" routerLink="/admin/approvals">
+      <div class="stat-top">
+        <span class="stat-label">Pending Approvals</span>
+        <span class="stat-arrow">→</span>
+      </div>
+      <div class="stat-value">{{ loading ? '…' : pendingCount }}</div>
+      <div class="stat-sub">Agents awaiting review</div>
+    </a>
+
+    <a class="stat-card accent-red" routerLink="/admin/inventory">
+      <div class="stat-top">
+        <span class="stat-label">Low Stock Parts</span>
+        <span class="stat-arrow">→</span>
+      </div>
+      <div class="stat-value">{{ lowStockCount }}</div>
+      <div class="stat-sub">Below reorder level</div>
+    </a>
+
+    <a class="stat-card accent-indigo" routerLink="/admin/inventory">
+      <div class="stat-top">
+        <span class="stat-label">Inventory Items</span>
+        <span class="stat-arrow">→</span>
+      </div>
+      <div class="stat-value">{{ totalInventory }}</div>
+      <div class="stat-sub">Total spare parts</div>
+    </a>
+
+    <a class="stat-card accent-teal" routerLink="/admin/invoices">
+      <div class="stat-top">
+        <span class="stat-label">Total Invoices</span>
+        <span class="stat-arrow">→</span>
+      </div>
+      <div class="stat-value">{{ totalInvoices }}</div>
+      <div class="stat-sub">All service invoices</div>
+    </a>
+  </div>
+
+  <div class="section-heading">Quick Actions</div>
+  <div class="action-grid">
+    <a class="action-card" routerLink="/admin/approvals">
+      <div class="ac-dot amber"></div>
+      <div class="ac-body">
+        <div class="ac-title">Agent Approvals</div>
+        <div class="ac-desc">Review and approve pending service agent registrations</div>
+      </div>
+    </a>
+    <a class="action-card" routerLink="/admin/inventory">
+      <div class="ac-dot indigo"></div>
+      <div class="ac-body">
+        <div class="ac-title">Manage Inventory</div>
+        <div class="ac-desc">Add, update or reorder spare parts stock</div>
+      </div>
+    </a>
+    <a class="action-card" routerLink="/admin/invoices">
+      <div class="ac-dot teal"></div>
+      <div class="ac-body">
+        <div class="ac-title">Invoice Management</div>
+        <div class="ac-desc">View all invoices and update payment statuses</div>
+      </div>
+    </a>
+  </div>
+</div>
